@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#6366f1" />
+<meta name="description" content="OFSP Attendance Management System - Manage attendance of OFSP sponsored children" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>OFSP Attendance Management System</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Cpath d='M32 14l16 6v14c0 10-6.8 16.6-16 20-9.2-3.4-16-10-16-20V20l16-6z' fill='%23fff'/%3E%3Cpath d='M25 32l5 5 10-10' stroke='%236366f1' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><i class="bi bi-shield-check"></i></div>
+      <div class="brand-text">
+        <strong>OFSP</strong>
+        <span>Attendance System</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu" id="navMenu">
+      <button class="nav-item active" data-view="dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></button>
+      <button class="nav-item" data-view="attendance"><i class="bi bi-check2-square"></i><span>Attendance</span></button>
+      <button class="nav-item" data-view="children"><i class="bi bi-people-fill"></i><span>Children</span></button>
+      <button class="nav-item" data-view="reports"><i class="bi bi-file-earmark-bar-graph"></i><span>Reports</span></button>
+      <button class="nav-item" data-view="analytics"><i class="bi bi-bar-chart-line-fill"></i><span>Analytics</span></button>
+      <button class="nav-item" data-view="settings"><i class="bi bi-gear-fill"></i><span>Settings</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sync-card">
+        <div class="sync-row">
+          <i class="bi bi-cloud-arrow-up-fill"></i>
+          <div>
+            <strong id="syncState">Online</strong>
+            <small id="syncPending">0 pending</small>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-light w-100 mt-2" id="btnSidebarSync">
+          <i class="bi bi-arrow-repeat"></i> Sync Now
+        </button>
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main-area">
+
+    <header class="topbar">
+      <button class="icon-btn d-lg-none" id="btnMenu" aria-label="Menu"><i class="bi bi-list"></i></button>
+      <div class="topbar-title">
+        <h2 id="pageTitle">Dashboard</h2>
+        <small id="pageDate"></small>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnInstall" title="Install App" style="display:none"><i class="bi bi-download"></i></button>
+        <button class="icon-btn" id="btnTheme" title="Toggle theme"><i class="bi bi-moon-stars-fill"></i></button>
+        <div class="avatar-chip" title="Administrator">AD</div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-head">
+          <div>
+            <h1 class="view-title">Dashboard</h1>
+            <p class="view-sub">Attendance overview of OFSP sponsored children</p>
+          </div>
+          <div class="view-actions">
+            <select class="form-select form-select-sm" id="dashMonth"></select>
+            <button class="btn btn-primary btn-glow" id="btnDashSync"><i class="bi bi-arrow-repeat"></i><span>Sync</span></button>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="chart-grid">
+          <div class="card-panel span-2">
+            <div class="panel-head"><h3>Monthly Attendance</h3><span class="panel-sub" id="chartMonthlySub"></span></div>
+            <div class="chart-box"><canvas id="chartMonthly"></canvas></div>
+          </div>
+          <div class="card-panel">
+            <div class="panel-head"><h3>Attendance Split</h3></div>
+            <div class="chart-box"><canvas id="chartPie"></canvas></div>
+          </div>
+          <div class="card-panel span-2">
+            <div class="panel-head"><h3>Attendance Trend</h3><span class="panel-sub">Last 6 months</span></div>
+            <div class="chart-box"><canvas id="chartTrend"></canvas></div>
+          </div>
+          <div class="card-panel">
+            <div class="panel-head"><h3>Overall Progress</h3></div>
+            <div class="progress-block" id="progressBlock"></div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="panel-head"><h3>Recent Activity</h3><span class="panel-sub">Latest attendance updates</span></div>
+          <div class="activity-list" id="activityList"></div>
+        </div>
+      </section>
+
+      <!-- ============ ATTENDANCE ============ -->
+      <section class="view" id="view-attendance">
+        <div class="view-head">
+          <div>
+            <h1 class="view-title">Attendance</h1>
+            <p class="view-sub">Mark and manage monthly attendance</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-outline-secondary btn-sm" id="btnMarkAllPresent"><i class="bi bi-check2-all"></i> All Present</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-item"><label>Month</label><select class="form-select form-select-sm" id="fMonth"></select></div>
+          <div class="filter-item"><label>Study Center</label><select class="form-select form-select-sm" id="fCenter"></select></div>
+          <div class="filter-item"><label>Gender</label><select class="form-select form-select-sm" id="fGender"></select></div>
+          <div class="filter-item"><label>Class</label><select class="form-select form-select-sm" id="fClass"></select></div>
+          <div class="filter-item"><label>Status</label><select class="form-select form-select-sm" id="fStatus"></select></div>
+          <div class="filter-item grow">
+            <label>Search</label>
+            <div class="search-box">
+              <i class="bi bi-search"></i>
+              <input type="text" id="fSearch" placeholder="Child name or OFSP-ID" autocomplete="off" />
+            </div>
+          </div>
+          <div class="filter-item">
+            <label>&nbsp;</label>
+            <button class="btn btn-light btn-sm w-100" id="btnResetFilters"><i class="bi bi-arrow-counterclockwise"></i></button>
+          </div>
+        </div>
+
+        <div class="result-count" id="resultCount"></div>
+
+        <!-- Mobile cards -->
+        <div class="child-card-grid d-md-none" id="childCards"></div>
+
+        <!-- Desktop table -->
+        <div class="card-panel table-wrap d-none d-md-block">
+          <table class="table align-middle mb-0" id="attendanceTable">
+            <thead>
+              <tr>
+                <th data-sort="childName">Child <i class="bi bi-arrow-down-up"></i></th>
+                <th data-sort="ofspId">OFSP-ID <i class="bi bi-arrow-down-up"></i></th>
+                <th data-sort="studyCenter">Study Center <i class="bi bi-arrow-down-up"></i></th>
+                <th data-sort="schoolClass">Class <i class="bi bi-arrow-down-up"></i></th>
+                <th data-sort="gender">Gender <i class="bi bi-arrow-down-up"></i></th>
+                <th>Status</th>
+                <th class="text-end">Quick Mark</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ CHILDREN ============ -->
+      <section class="view" id="view-children">
+        <div class="view-head">
+          <div>
+            <h1 class="view-title">Children</h1>
+            <p class="view-sub">All OFSP sponsored children</p>
+          </div>
+          <div class="view-actions">
+            <div class="search-box">
+              <i class="bi bi-search"></i>
+              <input type="text" id="childSearch" placeholder="Search children" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+        <div class="child-card-grid" id="childrenGrid"></div>
+      </section>
+
+      <!-- ============ REPORTS ============ -->
+      <section class="view" id="view-reports">
+        <div class="view-head">
+          <div>
+            <h1 class="view-title">Reports</h1>
+            <p class="view-sub">Generate, export and print attendance reports</p>
+          </div>
+        </div>
+
+        <div class="report-tabs" id="reportTabs">
+          <button class="chip active" data-report="monthly">Monthly Report</button>
+          <button class="chip" data-report="center">Study Center</button>
+          <button class="chip" data-report="class">Class Report</button>
+          <button class="chip" data-report="gender">Gender Report</button>
+          <button class="chip" data-report="low">Low Attendance</button>
+          <button class="chip" data-report="top">Top Attendance</button>
+          <button class="chip" data-report="last3">Last 3 Months</button>
+        </div>
+
+        <div class="report-toolbar">
+          <select class="form-select form-select-sm" id="reportMonth"></select>
+          <div class="ms-auto d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-success btn-sm" id="btnExportExcel"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+            <button class="btn btn-outline-danger btn-sm" id="btnExportPdf"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+            <button class="btn btn-outline-secondary btn-sm" id="btnPrint"><i class="bi bi-printer"></i> Print</button>
+          </div>
+        </div>
+
+        <div id="reportOutput" class="report-output"></div>
+      </section>
+
+      <!-- ============ ANALYTICS ============ -->
+      <section class="view" id="view-analytics">
+        <div class="view-head">
+          <div>
+            <h1 class="view-title">Analytics</h1>
+            <p class="view-sub">Deep insight into attendance performance</p>
+          </div>
+          <div class="view-actions">
+            <select class="form-select form-select-sm" id="analyticsMonth"></select>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card-panel span-2">
+            <div class="panel-head"><h3>Study Center Performance</h3><span class="panel-sub">Attendance %</span></div>
+            <div class="chart-box"><canvas id="chartCenter"></canvas></div>
+          </div>
+          <div class="card-panel">
+            <div class="panel-head"><h3>Gender Split</h3></div>
+            <div class="chart-box"><canvas id="chartGender"></canvas></div>
+          </div>
+          <div class="card-panel span-2">
+            <div class="panel-head"><h3>Class-wise Attendance</h3><span class="panel-sub">Attendance %</span></div>
+            <div class="chart-box"><canvas id="chartClass"></canvas></div>
+          </div>
+          <div class="card-panel">
+            <div class="panel-head"><h3>Status Distribution</h3></div>
+            <div class="chart-box"><canvas id="chartStatus"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section class="view" id="view-settings">
+        <div class="view-head">
+          <div>
+            <h1 class="view-title">Settings</h1>
+            <p class="view-sub">Configure application preferences</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card-panel">
+            <div class="panel-head"><h3><i class="bi bi-cloud-arrow-up"></i> Backend Connection</h3></div>
+            <p class="muted-sm">Paste your Google Apps Script Web App URL (deployed as: Execute as <b>Me</b>, Access <b>Anyone</b>).</p>
+            <input type="text" class="form-control mb-2" id="apiUrlInput" placeholder="https://script.google.com/macros/s/XXXX/exec" />
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary btn-sm" id="btnSaveApi"><i class="bi bi-check2"></i> Save URL</button>
+              <button class="btn btn-outline-secondary btn-sm" id="btnTestApi"><i class="bi bi-wifi"></i> Test</button>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-head"><h3><i class="bi bi-palette"></i> Appearance</h3></div>
+            <div class="switch-row">
+              <span>Dark Mode</span>
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="swDark" /></div>
+            </div>
+            <div class="switch-row">
+              <span>Low Attendance Threshold (%)</span>
+              <input type="number" class="form-control form-control-sm" id="minAttInput" min="0" max="100" style="max-width:90px" />
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-head"><h3><i class="bi bi-database"></i> Data & Storage</h3></div>
+            <p class="muted-sm">Data is cached locally so attendance works offline. Pending changes sync automatically.</p>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-outline-primary btn-sm" id="btnForceSync"><i class="bi bi-arrow-repeat"></i> Force Sync</button>
+              <button class="btn btn-outline-warning btn-sm" id="btnResetDemo"><i class="bi bi-stars"></i> Reload Sample Data</button>
+              <button class="btn btn-outline-danger btn-sm" id="btnClearCache"><i class="bi bi-trash3"></i> Clear Cache</button>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="panel-head"><h3><i class="bi bi-phone"></i> App</h3></div>
+            <p class="muted-sm">Install the app for offline access and a native-like experience.</p>
+            <button class="btn btn-primary btn-sm" id="btnInstall2"><i class="bi bi-download"></i> Install App</button>
+            <button class="btn btn-outline-secondary btn-sm" id="btnUpdateApp"><i class="bi bi-arrow-clockwise"></i> Check Update</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= CHILD PROFILE MODAL ================= -->
+<div class="modal fade" id="childModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content glass-modal">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">Child Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="childModalBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="loader"></div></div>
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
